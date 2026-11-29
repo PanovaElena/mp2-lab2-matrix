@@ -193,7 +193,7 @@ public:
   // ввод/вывод
   friend std::istream& operator>>(std::istream& istr, TDynamicVector& v)
   {
-    for (size_t i = 0; i < v.sz; i++)
+    for (size_t i = 0; i < v.sz && istr; ++i)
       istr >> v.pMem[i]; // требуется оператор>> для типа T
     return istr;
   }
@@ -214,55 +214,96 @@ class TDynamicMatrix : private TDynamicVector<TDynamicVector<T>>
   using TDynamicVector<TDynamicVector<T>>::pMem;
   using TDynamicVector<TDynamicVector<T>>::sz;
 public:
-  TDynamicMatrix(size_t s = 1) : TDynamicVector<TDynamicVector<T>>(s)
+  TDynamicMatrix(size_t s = 1)
+    : TDynamicVector<TDynamicVector<T>>(CheckSize(s))
   {
-    for (size_t i = 0; i < sz; i++)
+    for (size_t i = 0; i < sz; ++i)
       pMem[i] = TDynamicVector<T>(sz);
   }
 
   using TDynamicVector<TDynamicVector<T>>::operator[];
+  using TDynamicVector<TDynamicVector<T>>::size;
 
-  // сравнение
   bool operator==(const TDynamicMatrix& m) const noexcept
   {
-    return false;
+    return TDynamicVector<TDynamicVector<T>>::operator==(m);
   }
 
-  // матрично-скалярные операции
   TDynamicMatrix<T> operator*(const T& val)
   {
-    return TDynamicMatrix<T>{};
+    TDynamicMatrix result(*this);
+    for (size_t i = 0; i < sz; ++i)
+      for (size_t j = 0; j < sz; ++j)
+        result[i][j] = pMem[i][j] * val;
+    return result;
   }
 
-  // матрично-векторные операции
   TDynamicVector<T> operator*(const TDynamicVector<T>& v)
   {
-    return TDynamicVector<T>{};
+    if (sz != v.size())
+      throw "Размеры матрицы и вектора должны совпадать";
+    TDynamicVector<T> result(v);
+    for (size_t i = 0; i < sz; ++i)
+      result[i] = pMem[i] * v;
+    return result;
   }
 
-  // матрично-матричные операции
   TDynamicMatrix operator+(const TDynamicMatrix& m)
   {
-    // можно ли написать реализацию, используя operator+ вектора?
-    return TDynamicMatrix<T>{};
-  }
-  TDynamicMatrix operator-(const TDynamicMatrix& m)
-  {
-    return TDynamicMatrix<T>{};
-  }
-  TDynamicMatrix operator*(const TDynamicMatrix& m)
-  {
-    return TDynamicMatrix<T>{};
+    if (sz != m.sz)
+      throw "Размеры матриц должны совпадать";
+    TDynamicMatrix result(*this);
+    for (size_t i = 0; i < sz; ++i)
+      result[i] = pMem[i] + m.pMem[i];
+    return result;
   }
 
-  // ввод/вывод
-  friend std::istream& operator>>(std::istream& istr, TDynamicMatrix& v)
+  TDynamicMatrix operator-(const TDynamicMatrix& m)
   {
+    if (sz != m.sz)
+      throw "Размеры матриц должны совпадать";
+    TDynamicMatrix result(*this);
+    for (size_t i = 0; i < sz; ++i)
+      result[i] = pMem[i] - m.pMem[i];
+    return result;
+  }
+
+  TDynamicMatrix operator*(const TDynamicMatrix& m)
+  {
+    if (sz != m.sz)
+      throw "Размеры матриц должны совпадать";
+    TDynamicMatrix result(*this);
+    for (size_t i = 0; i < sz; ++i)
+      for (size_t j = 0; j < sz; ++j)
+      {
+        T sum{};
+        for (size_t k = 0; k < sz; ++k)
+          sum = sum + pMem[i][k] * m[k][j];
+        result[i][j] = sum;
+      }
+    return result;
+  }
+
+  friend std::istream& operator>>(std::istream& istr, TDynamicMatrix& m)
+  {
+    for (size_t i = 0; i < m.sz && istr; ++i)
+      istr >> m.pMem[i];
     return istr;
   }
-  friend std::ostream& operator<<(std::ostream& ostr, const TDynamicMatrix& v)
+
+  friend std::ostream& operator<<(std::ostream& ostr, const TDynamicMatrix& m)
   {
+    for (size_t i = 0; i < m.sz; ++i)
+      ostr << m.pMem[i] << '\n';
     return ostr;
+  }
+
+private:
+  static size_t CheckSize(size_t size)
+  {
+    if (size == 0 || size > MAX_MATRIX_SIZE)
+      throw "Недопустимый размер матрицы";
+    return size;
   }
 };
 

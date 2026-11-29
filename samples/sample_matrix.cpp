@@ -7,28 +7,34 @@
 #include <iostream>
 #include "tmatrix.h"
 
-using namespace std;
-//---------------------------------------------------------------------------
-
 int main()
 {
-  TDynamicMatrix<int> a(5), b(5), c(5);
-  int i, j;
+  int size;
+  std::cout << "Введите размер квадратных матриц: ";
+  if (!(std::cin >> size) || size < 1 || size > MAX_MATRIX_SIZE)
+  {
+    std::cerr << "Недопустимый размер матрицы\n";
+    return 1;
+  }
 
-  setlocale(LC_ALL, "Russian");
-  cout << "Тестирование класс работы с матрицами"
-    << endl;
-  for (i = 0; i < 5; i++)
-    for (j = i; j < 5; j++ )
-    {
-      a[i][j] =  i * 10 + j;
-      b[i][j] = (i * 10 + j) * 100;
-    }
-  c = a + b;
-  cout << "Matrix a = " << endl << a << endl;
-  cout << "Matrix b = " << endl << b << endl;
-  cout << "Matrix c = a + b" << endl << c << endl;
+  TDynamicMatrix<double> a(size), b(size);
+  std::cout << "Введите элементы матрицы A по строкам:\n";
+  if (!(std::cin >> a))
+  {
+    std::cerr << "Ошибка ввода матрицы A\n";
+    return 1;
+  }
+  std::cout << "Введите элементы матрицы B по строкам:\n";
+  if (!(std::cin >> b))
+  {
+    std::cerr << "Ошибка ввода матрицы B\n";
+    return 1;
+  }
 
-  return 0;
+  TDynamicMatrix<double> copy = a;
+  std::cout << "Копия A:\n" << copy;
+  std::cout << "A и B " << (a == b ? "равны\n" : "различаются\n");
+  std::cout << "A + B:\n" << a + b;
+  std::cout << "A - B:\n" << a - b;
+  std::cout << "A * B:\n" << a * b;
 }
-//---------------------------------------------------------------------------
