@@ -43,7 +43,7 @@ int main()
     }
     cout << "----------------------------------------------\n\n";
 
-    size_t sizes[] = { 100, 200, 300, 400, 500 };
+    size_t sizes[] = { 100, 200, 300, 400, 500, 2000 };
     size_t fixedBlockSize = 64;
 
     cout << left << setw(8) << "Size"

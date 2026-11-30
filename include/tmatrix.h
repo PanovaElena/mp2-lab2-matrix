@@ -10,7 +10,7 @@
 #include <iostream>
 #include <chrono>
 #include <cstdlib>
-
+#include <stdexcept>
 using namespace std;
 
 const int MAX_VECTOR_SIZE = 100000000;
@@ -22,211 +22,211 @@ template<typename T>
 class TDynamicVector
 {
 protected:
-  size_t sz;
-  T* pMem;
+    size_t sz;
+    T* pMem;
 public:
-  TDynamicVector(size_t size = 1) : sz(size)
-  {
-    if (sz == 0)
-      throw out_of_range("Vector size should be greater than zero");
-    if (sz > MAX_VECTOR_SIZE)
-        throw out_of_range("Vector size is too big");
+    TDynamicVector(size_t size = 1) : sz(size)
+    {
+        if (sz == 0)
+            throw std::out_of_range("Vector size should be greater than zero");
+        if (sz > MAX_VECTOR_SIZE)
+            throw std::out_of_range("Vector size is too big");
 
-    pMem = new T[sz]();
-  }
-  TDynamicVector(T* arr, size_t s) : sz(s)
-  {
-    if (arr == nullptr)
-        throw invalid_argument("arr must not be nullptr");
-    if (sz == 0)
-        throw out_of_range("Vector size should be greater than zero");
-    if (sz > MAX_VECTOR_SIZE)
-        throw out_of_range("Vector size is too big");
+        pMem = new T[sz]();
+    }
+    TDynamicVector(T* arr, size_t s) : sz(s)
+    {
+        if (arr == nullptr)
+            throw std::invalid_argument("arr must not be nullptr");
+        if (sz == 0)
+            throw std::out_of_range("Vector size should be greater than zero");
+        if (sz > MAX_VECTOR_SIZE)
+            throw std::out_of_range("Vector size is too big");
 
-    pMem = new T[sz];
+        pMem = new T[sz];
 
-    for (size_t i = 0; i < sz; i++)
-        pMem[i] = arr[i];
-  }
-  TDynamicVector(const TDynamicVector& v) : sz(v.sz)
-  {
-      pMem = new T[sz];
+        for (size_t i = 0; i < sz; i++)
+            pMem[i] = arr[i];
+    }
+    TDynamicVector(const TDynamicVector& v) : sz(v.sz)
+    {
+        pMem = new T[sz];
 
-      for (size_t i = 0; i < sz; i++)
-          pMem[i] = v.pMem[i];
-  }
-  TDynamicVector(TDynamicVector&& v) noexcept : sz(v.sz), pMem(v.pMem)
-  {
-      v.pMem = nullptr;
-      v.sz = 0;
-  }
-  ~TDynamicVector()
-  {
-      delete[] pMem;
-  }
-  TDynamicVector& operator=(const TDynamicVector& v)
-  {
-      if (this != &v)
-      {
-          T* Mem = new T[v.sz];
+        for (size_t i = 0; i < sz; i++)
+            pMem[i] = v.pMem[i];
+    }
+    TDynamicVector(TDynamicVector&& v) noexcept : sz(v.sz), pMem(v.pMem)
+    {
+        v.pMem = nullptr;
+        v.sz = 0;
+    }
+    ~TDynamicVector()
+    {
+        delete[] pMem;
+    }
+    TDynamicVector& operator=(const TDynamicVector& v)
+    {
+        if (this != &v)
+        {
+            T* Mem = new T[v.sz];
 
-              for (size_t i = 0; i < v.sz; i++) 
+            for (size_t i = 0; i < v.sz; i++)
                 Mem[i] = v.pMem[i];
-              
-          delete[] pMem;
 
-          pMem = Mem;
-          sz = v.sz;
-      }
+            delete[] pMem;
 
-      return *this;
-  }
-  TDynamicVector& operator=(TDynamicVector&& v) noexcept
-  {
-      if (this != &v) 
-      {
-          delete[] pMem;
+            pMem = Mem;
+            sz = v.sz;
+        }
 
-          pMem = v.pMem;
-          sz = v.sz;
+        return *this;
+    }
+    TDynamicVector& operator=(TDynamicVector&& v) noexcept
+    {
+        if (this != &v)
+        {
+            delete[] pMem;
 
-          v.pMem = nullptr;
-          v.sz = 0;
-      }
-      return *this;
-  }
+            pMem = v.pMem;
+            sz = v.sz;
 
-  size_t size() const noexcept { return sz; }
+            v.pMem = nullptr;
+            v.sz = 0;
+        }
+        return *this;
+    }
 
-  // индексация
-  T& operator[](size_t ind)
-  {
-      return pMem[ind];
-  }
-  const T& operator[](size_t ind) const
-  {
-      return pMem[ind];
-  }
-  // индексация с контролем
-  T& at(size_t ind)
-  {
-      if (ind >= sz)
-          throw out_of_range("Index out of range");
+    size_t size() const noexcept { return sz; }
 
-      return pMem[ind];
-  }
-  const T& at(size_t ind) const
-  {
-      if (ind >= sz)
-          throw out_of_range("Index out of range");
+    // индексация
+    T& operator[](size_t ind)
+    {
+        return pMem[ind];
+    }
+    const T& operator[](size_t ind) const
+    {
+        return pMem[ind];
+    }
+    // индексация с контролем
+    T& at(size_t ind)
+    {
+        if (ind >= sz)
+            throw std::out_of_range("Index out of range");
 
-      return pMem[ind];
-  }
+        return pMem[ind];
+    }
+    const T& at(size_t ind) const
+    {
+        if (ind >= sz)
+            throw std::out_of_range("Index out of range");
 
-  // сравнение
-  bool operator==(const TDynamicVector& v) const noexcept
-  {
-      if (sz != v.sz)
-          return false;
+        return pMem[ind];
+    }
 
-      for (size_t i = 0; i < sz; i++) 
-      {
-          if (pMem[i] != v.pMem[i])
-              return false;
-      }
-      return true;
-  }
-  bool operator!=(const TDynamicVector& v) const noexcept
-  {
-      return !(*this == v);
-  }
+    // сравнение
+    bool operator==(const TDynamicVector& v) const noexcept
+    {
+        if (sz != v.sz)
+            return false;
 
-  // скалярные операции
-  TDynamicVector operator+(T val)
-  {
-      TDynamicVector res(sz);
+        for (size_t i = 0; i < sz; i++)
+        {
+            if (pMem[i] != v.pMem[i])
+                return false;
+        }
+        return true;
+    }
+    bool operator!=(const TDynamicVector& v) const noexcept
+    {
+        return !(*this == v);
+    }
 
-      for (size_t i = 0; i < sz; i++)
-          res.pMem[i] = pMem[i] + val;
+    // скалярные операции
+    TDynamicVector operator+(T val)
+    {
+        TDynamicVector res(sz);
 
-      return res;
-  }
-  TDynamicVector operator-(double val)
-  {
-      TDynamicVector res(sz);
+        for (size_t i = 0; i < sz; i++)
+            res.pMem[i] = pMem[i] + val;
 
-      for (size_t i = 0; i < sz; i++)
-          res.pMem[i] = pMem[i] - val;
+        return res;
+    }
+    TDynamicVector operator-(double val)
+    {
+        TDynamicVector res(sz);
 
-      return res;
-  }
-  TDynamicVector operator*(double val)
-  {
-      TDynamicVector res(sz);
+        for (size_t i = 0; i < sz; i++)
+            res.pMem[i] = pMem[i] - val;
 
-      for (size_t i = 0; i < sz; i++)
-          res.pMem[i] = pMem[i] * val;
+        return res;
+    }
+    TDynamicVector operator*(double val)
+    {
+        TDynamicVector res(sz);
 
-      return res;
-  }
+        for (size_t i = 0; i < sz; i++)
+            res.pMem[i] = pMem[i] * val;
 
-  // векторные операции
-  TDynamicVector operator+(const TDynamicVector& v)
-  {
-      if (sz != v.sz)
-          throw ("Vectors must be of the same size");
+        return res;
+    }
 
-      TDynamicVector res(sz);
+    // векторные операции
+    TDynamicVector operator+(const TDynamicVector& v)
+    {
+        if (sz != v.sz)
+            throw std::out_of_range("Vectors must be of the same size");
 
-      for (size_t i = 0; i < sz; i++)
-          res.pMem[i] = pMem[i] + v.pMem[i];
+        TDynamicVector res(sz);
 
-      return res;
-  }
-  TDynamicVector operator-(const TDynamicVector& v)
-  {
-      if (sz != v.sz)
-          throw ("Vectors must be of the same size");
+        for (size_t i = 0; i < sz; i++)
+            res.pMem[i] = pMem[i] + v.pMem[i];
 
-      TDynamicVector res(sz);
+        return res;
+    }
+    TDynamicVector operator-(const TDynamicVector& v)
+    {
+        if (sz != v.sz)
+            throw std::out_of_range("Vectors must be of the same size");
 
-      for (size_t i = 0; i < sz; i++)
-          res.pMem[i] = pMem[i] - v.pMem[i];
+        TDynamicVector res(sz);
 
-      return res;
-  }
-  T operator*(const TDynamicVector& v) noexcept(noexcept(T()))
-  {
-      if (sz != v.sz)
-          throw ("Vectors must be of the same size");
+        for (size_t i = 0; i < sz; i++)
+            res.pMem[i] = pMem[i] - v.pMem[i];
 
-      T res = T();
+        return res;
+    }
+    T operator*(const TDynamicVector& v)
+    {
+        if (sz != v.sz)
+            throw std::out_of_range("Vectors must be of the same size");
 
-      for (size_t i = 0; i < sz; i++)
-          res = res + pMem[i] * v.pMem[i];
+        T res = T();
 
-      return res;
-  }
+        for (size_t i = 0; i < sz; i++)
+            res = res + pMem[i] * v.pMem[i];
 
-  friend void swap(TDynamicVector& lhs, TDynamicVector& rhs) noexcept
-  {
-    std::swap(lhs.sz, rhs.sz);
-    std::swap(lhs.pMem, rhs.pMem);
-  }
+        return res;
+    }
 
-  // ввод/вывод
-  friend istream& operator>>(istream& istr, TDynamicVector& v)
-  {
-    for (size_t i = 0; i < v.sz; i++)
-      istr >> v.pMem[i]; // требуется оператор>> для типа T
-    return istr;
-  }
-  friend ostream& operator<<(ostream& ostr, const TDynamicVector& v)
-  {
-    for (size_t i = 0; i < v.sz; i++)
-      ostr << v.pMem[i] << ' '; // требуется оператор<< для типа T
-    return ostr;
-  }
+    friend void swap(TDynamicVector& lhs, TDynamicVector& rhs) noexcept
+    {
+        std::swap(lhs.sz, rhs.sz);
+        std::swap(lhs.pMem, rhs.pMem);
+    }
+
+    // ввод/вывод
+    friend std::istream& operator>>(std::istream& istr, TDynamicVector& v)
+    {
+        for (size_t i = 0; i < v.sz; i++)
+            istr >> v.pMem[i]; // требуется оператор>> для типа T
+        return istr;
+    }
+    friend std::ostream& operator<<(std::ostream& ostr, const TDynamicVector& v)
+    {
+        for (size_t i = 0; i < v.sz; i++)
+            ostr << v.pMem[i] << ' '; // требуется оператор<< для типа T
+        return ostr;
+    }
 };
 
 
@@ -235,10 +235,9 @@ public:
 template<typename T>
 class TDynamicMatrix : private TDynamicVector<TDynamicVector<T>>
 {
-  using TDynamicVector<TDynamicVector<T>>::pMem;
-  using TDynamicVector<TDynamicVector<T>>::sz;
+    using TDynamicVector<TDynamicVector<T>>::pMem;
+    using TDynamicVector<TDynamicVector<T>>::sz;
 
-  
 public:
     //запоминает лучший размер блока для данного типа T
     static size_t bestBlockSize;
@@ -261,26 +260,22 @@ public:
     //автоматический подбор блока
     static size_t FindOptimalBlockSize()
     {
-        //если размер матрицы маленький, блок не нужен
         const size_t TEST_SIZE = 128;
 
         TDynamicMatrix<T> A(TEST_SIZE), B(TEST_SIZE);
 
-        //заполняем тестовые матрицы случайными числами
         for (size_t i = 0; i < TEST_SIZE; i++) {
             for (size_t j = 0; j < TEST_SIZE; j++) {
                 A[i][j] = static_cast<T>(rand() % 100);
                 B[i][j] = static_cast<T>(rand() % 100);
             }
         }
-        //выполняем умножение 3 раза, чтобы процессор вышел на рабочую частоту
-        //а данные загрузились в кэш
+
         for (int w = 0; w < 3; w++) {
             TDynamicMatrix<T> WarmUp = A.BlockedMultiply(B, 32);
             (void)WarmUp;
         }
 
-        //кандидаты на лучший размер блока
         size_t candidates[] = { 16, 32, 48, 64, 96, 128, 192, 256 };
         size_t bestSize = 32;
         double bestTime = 1e18;
@@ -291,7 +286,7 @@ public:
 
             double time = MeasureTime([&]() {
                 TDynamicMatrix<T> C = A.BlockedMultiply(B, bs);
-                (void)C; // чтобы компилятор не выкинул вычисления
+                (void)C;
                 });
 
             if (time < bestTime) {
@@ -302,114 +297,114 @@ public:
         return bestSize;
     }
 
-  TDynamicMatrix(size_t s = 1) : TDynamicVector<TDynamicVector<T>>(s)
-  {
-      if (sz > MAX_MATRIX_SIZE)
-          throw out_of_range("Matrix size is too big");
+    TDynamicMatrix(size_t s = 1) : TDynamicVector<TDynamicVector<T>>(s)
+    {
+        if (sz > MAX_MATRIX_SIZE)
+            throw std::out_of_range("Matrix size is too big");
 
-      for (size_t i = 0; i < sz; i++)
-        pMem[i] = TDynamicVector<T>(sz);
-  }
+        for (size_t i = 0; i < sz; i++)
+            pMem[i] = TDynamicVector<T>(sz);
+    }
 
-  using TDynamicVector<TDynamicVector<T>>::operator[];
-  using TDynamicVector<TDynamicVector<T>>::size;
-  using TDynamicVector<TDynamicVector<T>>::at;
+    using TDynamicVector<TDynamicVector<T>>::operator[];
+    using TDynamicVector<TDynamicVector<T>>::size;
+    using TDynamicVector<TDynamicVector<T>>::at;
 
-  // сравнение
-  bool operator==(const TDynamicMatrix& m) const noexcept
-  {
-      if (sz != m.sz)
-          return false;
+    // сравнение
+    bool operator==(const TDynamicMatrix& m) const noexcept
+    {
+        if (sz != m.sz)
+            return false;
 
-      for (size_t i = 0; i < sz; i++) 
-      {
-          if (pMem[i] != m.pMem[i])
-              return false;
-      }
-      return true;
-          
-  }
+        for (size_t i = 0; i < sz; i++)
+        {
+            if (pMem[i] != m.pMem[i])
+                return false;
+        }
+        return true;
+    }
 
-  bool operator!=(const TDynamicMatrix& m) const noexcept
-  {
-      return !(*this == m);
-  }
+    bool operator!=(const TDynamicMatrix& m) const noexcept
+    {
+        return !(*this == m);
+    }
 
-  // матрично-скалярные операции
-  TDynamicVector<T> operator*(const T& val)
-  {
-      TDynamicMatrix<T> res(sz);
+    // матрично-скалярные операции
+    TDynamicMatrix<T> operator*(const T& val)
+    {
+        TDynamicMatrix<T> res(sz);
 
-      for (size_t i = 0; i < sz; i++)
-          res[i] = pMem[i] * val;
+        for (size_t i = 0; i < sz; i++)
+            res[i] = pMem[i] * val;
 
-      return res;
-  }
+        return res;
+    }
 
-  // матрично-векторные операции
-  TDynamicVector<T> operator*(const TDynamicVector<T>& v)
-  {
-      if (sz != v.size())
-          throw out_of_range("Size mismatch");
+    // матрично-векторные операции
+    TDynamicVector<T> operator*(const TDynamicVector<T>& v)
+    {
+        if (sz != v.size())
+            throw std::out_of_range("Size mismatch");
 
-      TDynamicVector<T> res(sz);
+        TDynamicVector<T> res(sz);
 
-      for (size_t i = 0; i < sz; i++)
-          res[i] = pMem[i] * v;
+        for (size_t i = 0; i < sz; i++)
+            res[i] = pMem[i] * v;
 
-      return res;
-  }
+        return res;
+    }
 
-  // матрично-матричные операции
-  TDynamicMatrix operator+(const TDynamicMatrix& m)
-  {
-      if (sz != m.sz)
-          throw out_of_range("Size mismatch");
+    // матрично-матричные операции
+    TDynamicMatrix operator+(const TDynamicMatrix& m)
+    {
+        if (sz != m.sz)
+            throw std::out_of_range("Size mismatch");
 
-      TDynamicMatrix res(sz);
+        TDynamicMatrix res(sz);
 
-      for (size_t i = 0; i < sz; i++)
-          res.pMem[i] = pMem[i] + m.pMem[i];
+        for (size_t i = 0; i < sz; i++)
+            res.pMem[i] = pMem[i] + m.pMem[i];
 
-      return res;
-  }
-  TDynamicMatrix operator-(const TDynamicMatrix& m)
-  {
-      if (sz != m.sz)
-          throw out_of_range("Size mismatch");
+        return res;
+    }
+    TDynamicMatrix operator-(const TDynamicMatrix& m)
+    {
+        if (sz != m.sz)
+            throw std::out_of_range("Size mismatch");
 
-      TDynamicMatrix res(sz);
+        TDynamicMatrix res(sz);
 
-      for (size_t i = 0; i < sz; i++)
-          res.pMem[i] = pMem[i] - m.pMem[i];
+        for (size_t i = 0; i < sz; i++)
+            res.pMem[i] = pMem[i] - m.pMem[i];
 
-      return res;
-  }
-  TDynamicMatrix operator*(const TDynamicMatrix& m)
-  {
-      return SimpleMultiply(m);
-  }
-  //Самая очевидная реализация, медленно, много прыжков по памяти
-  TDynamicMatrix SimpleMultiply(const TDynamicMatrix& m) const
-  {
-      if (sz != m.sz)
-          throw out_of_range("Size mismatch");
+        return res;
+    }
+    TDynamicMatrix operator*(const TDynamicMatrix& m)
+    {
+        return SimpleMultiply(m);
+    }
 
-      TDynamicMatrix res(sz);
+    // Самая очевидная реализация, медленно, много прыжков по памяти
+    TDynamicMatrix SimpleMultiply(const TDynamicMatrix& m) const
+    {
+        if (sz != m.sz)
+            throw std::out_of_range("Size mismatch");
 
-      for (size_t i = 0; i < sz; i++)
-      {
-          for (size_t j = 0; j < sz; j++)
-          {
-              T sum = T();
-              for (size_t k = 0; k < sz; k++)
-                  sum = sum + pMem[i][k] * m.pMem[k][j];
+        TDynamicMatrix res(sz);
 
-              res.pMem[i][j] = sum;
-          }
-      }
-      return res;
-  }
+        for (size_t i = 0; i < sz; i++)
+        {
+            for (size_t j = 0; j < sz; j++)
+            {
+                T sum = T();
+                for (size_t k = 0; k < sz; k++)
+                    sum = sum + pMem[i][k] * m.pMem[k][j];
+
+                res.pMem[i][j] = sum;
+            }
+        }
+        return res;
+    }
 
   //Немного оптимизировали перестановкой циклов
   //меньше прыжков по памяти, но все еще медленно
@@ -487,19 +482,21 @@ public:
   }
 
   // ввод/вывод
-  friend istream& operator>>(istream& istr, TDynamicMatrix& v)
+  friend std::istream& operator>>(std::istream& istr, TDynamicMatrix& v)
   {
       for (size_t i = 0; i < v.sz; i++)
           istr >> v.pMem[i];
 
       return istr;
+
   }
-  friend ostream& operator<<(ostream& ostr, const TDynamicMatrix& v)
+  friend std::ostream& operator<<(std::ostream& ostr, const TDynamicMatrix& v)
   {
       for (size_t i = 0; i < v.sz; i++)
           ostr << v.pMem[i] << '\n';
 
       return ostr;
+
   }
 
 };

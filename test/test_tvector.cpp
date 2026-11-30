@@ -1,6 +1,6 @@
+#include <sstream>
+#include "gtest.h"
 #include "tmatrix.h"
-
-#include <gtest.h>
 
 TEST(TDynamicVector, can_create_vector_with_positive_length)
 {
@@ -22,6 +22,29 @@ TEST(TDynamicVector, can_create_copied_vector)
   TDynamicVector<int> v(10);
 
   ASSERT_NO_THROW(TDynamicVector<int> v1(v));
+}
+
+TEST(TDynamicVector, can_move_vector_using_move_constructor)
+{
+	int arr[] = { 1, 2, 3 };
+	TDynamicVector<int> v1(arr, 3);
+
+	TDynamicVector<int> v2(std::move(v1));
+
+	EXPECT_EQ(3, v2.size());
+	EXPECT_EQ(0, v1.size());
+}
+
+TEST(TDynamicVector, can_move_vector_using_move_operator)
+{
+	int arr[] = { 1, 2, 3 };
+	TDynamicVector<int> v1(arr, 3);
+
+	TDynamicVector<int> v2(1);
+	v2 = std::move(v1);
+
+	EXPECT_EQ(3, v2.size());
+	EXPECT_EQ(0, v1.size());
 }
 
 TEST(TDynamicVector, copied_vector_is_equal_to_source_one)
@@ -246,3 +269,27 @@ TEST(TDynamicVector, cant_multiply_vectors_with_not_equal_size)
 	ASSERT_ANY_THROW(v1 * v2);
 }
 
+TEST(TDynamicVector, can_read_vector)
+{
+	TDynamicVector<int> v(5);
+	TDynamicVector<int> expected(5);
+	for (int i = 0; i < 5; i++) expected[i] = i + 1;
+
+	std::stringstream sstr;
+	sstr << "1 2 3 4 5\n";
+	sstr >> v;
+
+	EXPECT_EQ(expected, v);
+}
+
+TEST(TDynamicVector, can_write_vector)
+{
+	TDynamicVector<int> v(5);
+	for (int i = 0; i < 5; i++) v[i] = i + 1;
+	std::string expected = "1 2 3 4 5 ";
+
+	std::stringstream sstr;
+	sstr << v;
+
+	EXPECT_EQ(expected, sstr.str());
+}

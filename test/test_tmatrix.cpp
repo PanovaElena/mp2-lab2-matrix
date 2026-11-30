@@ -253,3 +253,27 @@ TEST(TDynamicMatrix, correct_blocked_multiply)
 	EXPECT_EQ(43, C[1][0]);
 	EXPECT_EQ(50, C[1][1]);
 }
+
+TEST(TDynamicMatrix, can_read_matrix)
+{
+	std::stringstream ss("1 2 3 4");
+	TDynamicMatrix<int> m(2);
+	ss >> m;
+
+	EXPECT_EQ(1, m[0][0]);
+	EXPECT_EQ(2, m[0][1]);
+	EXPECT_EQ(3, m[1][0]);
+	EXPECT_EQ(4, m[1][1]);
+}
+
+TEST(TDynamicMatrix, can_write_matrix)
+{
+	TDynamicMatrix<int> m(2);
+	m[0][0] = 1; m[0][1] = 2;
+	m[1][0] = 3; m[1][1] = 4;
+
+	std::stringstream ss;
+	ss << m;
+
+	EXPECT_EQ("1 2 \n3 4 \n", ss.str());
+}
