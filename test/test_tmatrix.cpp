@@ -217,19 +217,31 @@ TEST(TDynamicMatrix, cant_subtract_matrixes_with_not_equal_size)
 	ASSERT_ANY_THROW(m1 - m2);
 }
 
-/*TEST(TDynamicMatrix, can_read_matrix)
+TEST(TDynamicMatrix, can_read_matrix)
 {
-  ADD_FAILURE();
+  TDynamicMatrix<int> m(2);
+  TDynamicMatrix<int> expected(2);
+  for (int i = 0; i < expected.size(); i++) {
+  	  for (int j = 0; j < expected[i].size(); j++) {
+		  expected[i][j] = (i + 1) + (j + 1);
+	  }
+  }
+  std::cout << expected;
+  std::stringstream sstr;
+  sstr << "2 3\n3 4\n";
+  sstr >> m;
+  EXPECT_EQ(expected, m);
 }
-
-TEST(TDynamicMatrix, can_write_matrix)
+/*TEST(TDynamicMatrix, can_write_matrix)
 {
   TDynamicMatrix<int> m(2);
   for (int i = 0; i < m.size(); i++) {
-  	  for (int j = 0; j < m[i].size(); j++) {
-	  	  m[i][j] = (i + 1) + (j + 1);
+	  for (int j = 0; j < m[i].size(); j++) {
+		  m[i][j] = (i + 1) + (j + 1);
 	  }
   }
-  std::cout << m;
-  ADD_FAILURE();
+  std::string expected = "2 3\n3 4\n";
+  std::stringstream sstr;
+  sstr << m;
+  EXPECT_EQ(expected, sstr.str());;
 }*/

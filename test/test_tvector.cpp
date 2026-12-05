@@ -27,17 +27,29 @@ TEST(TDynamicVector, can_create_copied_vector)
 TEST(TDynamicVector, can_move_vector_using_move_constructor)
 {
   TDynamicVector<int> v1(4);
-  for (int i = 0; i < v1.size(); i++)
+  TDynamicVector<int> expect(4);
+  for (int i = 0; i < v1.size(); i++) {
 	  v1[i] = 4 - i;
-  ASSERT_NO_THROW(TDynamicVector<int> v(TDynamicVector<int> &&v1));
+	  expect[i] = 4 - i;
+  }
+  TDynamicVector<int> v(std::move(v1));
+  //ASSERT_NO_THROW(TDynamicVector<int> v(TDynamicVector<int> &&v1));
+  EXPECT_EQ(v, expect);
 }
 
 TEST(TDynamicVector, can_move_vector_using_move_operator)
 {
-	TDynamicVector<int> v(10);
-	TDynamicVector<int> v1 = std::move(v);
+	TDynamicVector<int> v(4);
+	TDynamicVector<int> expect(4);
+	TDynamicVector<int> v1(6);
+	for (int i = 0; i < v.size(); i++) {
+		v[i] = 4 - i;
+		expect[i] = 4 - i;
+	}
+	v1 = std::move(v);
 
-	ASSERT_NO_THROW(TDynamicVector<int> v1);
+	//ASSERT_NO_THROW(TDynamicVector<int> v1);
+	EXPECT_EQ(v1, expect);
 }
 
 TEST(TDynamicVector, copied_vector_is_equal_to_source_one)

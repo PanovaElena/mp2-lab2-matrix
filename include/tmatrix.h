@@ -55,12 +55,13 @@ public:
   }
   ~TDynamicVector()
   {
-      delete[] pMem;
+      delete[] this->pMem;
   }
   TDynamicVector& operator=(const TDynamicVector& v)
   {
     if (this == &v)
         return *this;
+    delete[] this->pMem;
     this->sz = v.sz;
     this->pMem = new T[sz]();
     for (int i = 0; i < v.sz; i++) {
@@ -72,6 +73,7 @@ public:
   {
     if (this == &v)
         return *this;
+    delete[] this->pMem;
     this->sz = v.sz;
     this->pMem = new T[sz]();
     for (int i = 0; i < v.sz; i++) {
@@ -96,16 +98,12 @@ public:
   // индексация с контролем
   T& at(size_t ind)
   {
-      if (ind < 0)
-          throw "Error: index must be greater than 0";
       if (ind >= this->sz)
           throw "Error: index mustn't be greater than vector's max size";
       return this->pMem[ind];
   }
   const T& at(size_t ind) const
   {
-      if (ind < 0)
-          throw "Error: index must be greater than 0";
       if (ind >= this->sz)
           throw "Error: index mustn't be greater than vector's max size";
       return this->pMem[ind];
@@ -296,8 +294,47 @@ public:
     if (this->pMem[0].sz!=m.sz)
         throw std::invalid_argument("Error: First matrix length does not equal second matrix height");
     TDynamicMatrix<T> NewMatrix(this->sz);
+
     return TDynamicMatrix<T>{};
   }
+  /*  TDynamicMatrix operator*(const TDynamicMatrix& m)
+  {
+    if (sz != m.sz) throw std::invalid_argument("Matrices must be the same size");
+    TDynamicMatrix temp(sz); 
+    
+    int n = static_cast<int>(sz);
+    //int b = 64; // Размер блока
+
+    int b = static_cast<int>(std::sqrt(16384 / sizeof(T)));
+    if (b == 0) b = 8;
+
+    #pragma omp parallel for
+    for (int i = 0; i < n; i += b) {
+      for (int j = 0; j < n; j += b) {
+        for (int k = 0; k < n; k += b) {
+          
+          // Вычисляем границы внутренних блоков, чтобы не выйти за пределы матрицы
+          int i_max = std::min(i + b, n);
+          int j_max = std::min(j + b, n);
+          int k_max = std::min(k + b, n);
+
+          for (int ii = i; ii < i_max; ++ii) {
+            for (int jj = j; jj < j_max; ++jj) {
+              T sum = T();
+              
+              for (int kk = k; kk < k_max; ++kk) {
+                sum += pMem[ii][kk] * m.pMem[kk][jj];
+              }
+              temp.pMem[ii][jj] += sum;
+            }
+          }
+
+        }
+      }
+    }
+    return temp;
+  }
+*/
 
   // ввод/вывод
   friend std::istream& operator>>(std::istream& istr, TDynamicMatrix& v)
