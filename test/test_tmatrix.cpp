@@ -232,6 +232,44 @@ TEST(TDynamicMatrix, can_read_matrix)
   sstr >> m;
   EXPECT_EQ(expected, m);
 }
+TEST(TDynamicMatrix, cant_multipy_matrices_with_not_equal_rows_and_columns)
+{
+	TDynamicMatrix<int> m1(6);
+	TDynamicMatrix<int> m2(8);
+	for (int i = 0; i < m1.size(); i++) {
+		for (int j = 0; j < m1[i].size(); j++) {
+			m1[i][j] = (i + 1) + (j + 1);
+		}
+	}
+	for (int i = 0; i < m2.size(); i++) {
+		for (int j = 0; j < m2[i].size(); j++) {
+			m2[i][j] = 2 * (i + 1) + 2 * (j + 1);
+		}
+	}
+	//std::cout << m1 << "\n";
+	//std::cout << m2 << "\n";
+	ASSERT_ANY_THROW(m1*m2);
+}
+TEST(TDynamicMatrix, can_multipy_matrices_with_equal_rows_and_columns)
+{
+	TDynamicMatrix<int> m1(2);
+	TDynamicMatrix<int> m2(2);
+	for (int i = 0; i < m1.size(); i++) {
+		for (int j = 0; j < m1[i].size(); j++) {
+			m1[i][j] = (i + 1) + (j + 1);
+		}
+	}
+	for (int i = 0; i < m2.size(); i++) {
+		for (int j = 0; j < m2[i].size(); j++) {
+			m2[i][j] = 2*(i + 1) + 2*(j + 1);
+		}
+	}
+	//std::cout << m1 << "\n";
+	//std::cout << m2 << "\n";
+	TDynamicMatrix<int> m3 = m1 * m2;
+	//std::cout << m3 << "\n";
+	ASSERT_NO_THROW(m3);
+}
 /*TEST(TDynamicMatrix, can_write_matrix)
 {
   TDynamicMatrix<int> m(2);

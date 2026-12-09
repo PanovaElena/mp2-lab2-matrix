@@ -225,6 +225,7 @@ public:
   using TDynamicVector<TDynamicVector<T>>::size;
   using TDynamicVector<TDynamicVector<T>>::at;
 
+  size_t columnsuze() const noexcept { return pMem[0].sz }
   // сравнение
   bool operator==(const TDynamicMatrix& m) const noexcept
   {
@@ -291,11 +292,23 @@ public:
   }
   TDynamicMatrix operator*(const TDynamicMatrix& m)
   {
-    if (this->pMem[0].sz!=m.sz)
+    size_t row1 = this->pMem[0].size();
+    size_t row2 = m.pMem[0].size();
+    size_t col1 = this->sz;
+    size_t col2 = m.sz;
+    if (row2!=col1)
         throw std::invalid_argument("Error: First matrix length does not equal second matrix height");
-    TDynamicMatrix<T> NewMatrix(this->sz);
-
-    return TDynamicMatrix<T>{};
+    TDynamicMatrix<T> NewMatrix(col2);
+    for (int i = 0; i < row1; i++) {
+        for (int j = 0; j < col2; j++) {
+            T sum = T();
+            for (int k = 0; k < this->sz; k++) {
+                sum += (*this)[i][k] * m[j][k];
+            }
+            NewMatrix[i][j] = sum;
+        }
+    }
+    return NewMatrix;
   }
   /*  TDynamicMatrix operator*(const TDynamicMatrix& m)
   {
