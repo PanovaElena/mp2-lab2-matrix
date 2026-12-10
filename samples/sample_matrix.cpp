@@ -4,7 +4,7 @@
 //
 // Тестирование матриц
 
-/*#include <iostream>
+#include <iostream>
 #include "tmatrix.h"
 
 using namespace std;
@@ -32,4 +32,3 @@ int main()
   return 0;
 }
 //---------------------------------------------------------------------------
-*/
