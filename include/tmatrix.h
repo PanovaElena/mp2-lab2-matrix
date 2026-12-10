@@ -225,7 +225,6 @@ public:
   using TDynamicVector<TDynamicVector<T>>::size;
   using TDynamicVector<TDynamicVector<T>>::at;
 
-  size_t columnsuze() const noexcept { return pMem[0].sz }
   // сравнение
   bool operator==(const TDynamicMatrix& m) const noexcept
   {
