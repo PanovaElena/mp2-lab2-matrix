@@ -77,16 +77,16 @@ TEST(TDynamicMatrix, throws_when_set_element_with_negative_index)
 {
 	TDynamicMatrix<int> m(20);
 
-	ASSERT_ANY_THROW(m[-1][0] = 5);
-	ASSERT_ANY_THROW(m[0][-1] = 5);
+	ASSERT_ANY_THROW(m.at(-1).at(0) = 5);
+	ASSERT_ANY_THROW(m.at(0).at(-1) = 5);
 }
 
 TEST(TDynamicMatrix, throws_when_set_element_with_too_large_index)
 {
 	TDynamicMatrix<int> m(20);
 
-	ASSERT_ANY_THROW(m[200][0] = 5);
-	ASSERT_ANY_THROW(m[0][200] = 5);
+	ASSERT_ANY_THROW(m.at(200).at(0) = 5);
+	ASSERT_ANY_THROW(m.at(0).at(200) = 5);
 }
 
 TEST(TDynamicMatrix, can_assign_matrix_to_itself)

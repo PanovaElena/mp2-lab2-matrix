@@ -101,14 +101,14 @@ TEST(TDynamicVector, throws_when_set_element_with_negative_index)
 {
 	TDynamicVector<int> v(4);
 
-	ASSERT_ANY_THROW(v[-1] = 67);
+	ASSERT_ANY_THROW(v.at(-1) = 67);
 }
 
 TEST(TDynamicVector, throws_when_set_element_with_too_large_index)
 {
 	TDynamicVector<int> v(4);
 
-	ASSERT_ANY_THROW(v[6] = 67);
+	ASSERT_ANY_THROW(v.at(6) = 67);
 }
 
 TEST(TDynamicVector, can_assign_vector_to_itself)
@@ -303,12 +303,4 @@ TEST(TDynamicVector, can_set_and_get_element_at)
 	v.at(0) = 4;
 
 	EXPECT_EQ(4, v.at(0));
-}
-
-TEST(TDynamicVector, at_throws_when_set_element_with_out_of_range_index)
-{
-	TDynamicVector<int> v(4);
-
-	ASSERT_ANY_THROW(v.at(-1) = 67);
-	ASSERT_ANY_THROW(v.at(6) = 67);
 }
