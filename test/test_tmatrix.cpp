@@ -226,3 +226,52 @@ TEST(TDynamicMatrix, can_write_matrix)
 
 	EXPECT_EQ(expected, sstr.str());
 }
+
+TEST(TDynamicMatrix, can_multiply_scalar_by_matrix)
+{
+	TDynamicMatrix<int> m(10), check(10);
+	for (size_t i = 0; i < m.size(); ++i)
+		for (size_t j = 0; j < m.size(); ++j) {
+			m[i][j] = i * 10 + j + 1;
+			check[i][j] = 3 * (i * 10 + j + 1);
+		}
+	EXPECT_EQ(check, m * 3);
+}
+
+TEST(TDynamicMatrix, can_multiply_vector_by_matrix)
+{
+	TDynamicMatrix<int> m(10);
+	TDynamicVector<int> v(10), check(10);
+	for (size_t i = 0; i < m.size(); ++i) {
+		v[i] = i + 1;
+		for (size_t j = 0; j < m.size(); ++j)
+			m[i][j] = i * 10 + j + 1;
+	}
+	for (size_t i = 0; i < m.size(); ++i)
+		for (size_t j = 0; j < m.size(); ++j)
+			check[i] += m[i][j] * v[j];
+	EXPECT_EQ(check, m * v);
+}
+
+TEST(TDynamicMatrix, cant_multiply_vector_by_matrix_with_not_equal_size)
+{
+	TDynamicMatrix<int> m(10);
+	TDynamicVector<int> v(20);
+
+	ASSERT_ANY_THROW(m * v);
+}
+
+TEST(TDynamicMatrix, can_multiply_matrix_by_matrix)
+{
+	TDynamicMatrix<int> m(10), m1(10), check(10);
+	for (size_t i = 0; i < m.size(); ++i) {
+		int temp = 0;
+		for (size_t j = 0; j < m.size(); ++j) {
+			m[i][j] = i * 10 + j + 1;
+			m1[i][j] = 1;
+			temp += m[i][j];
+		}
+		for (size_t j = 0; j < m.size(); ++j) check[i][j] = temp;
+	}
+	EXPECT_EQ(check, m * m1);
+}

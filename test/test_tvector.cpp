@@ -284,3 +284,31 @@ TEST(TDynamicVector, can_write_vector)
   
   EXPECT_EQ(expected, sstr.str());
 }
+
+TEST(TDynamicVector, can_create_vector_array)
+{
+	int arr[] = { 1,2,3,4,5 };
+	TDynamicVector<int> v(arr, 5);
+
+	bool check = 0;
+	if (v.size() != 5) check = 1;
+	for (size_t i = 0; i < v.size(); ++i)
+		if (v[i] != arr[i]) check = 1;
+	EXPECT_EQ(0, check);
+}
+
+TEST(TDynamicVector, can_set_and_get_element_at)
+{
+	TDynamicVector<int> v(4);
+	v.at(0) = 4;
+
+	EXPECT_EQ(4, v.at(0));
+}
+
+TEST(TDynamicVector, at_throws_when_set_element_with_out_of_range_index)
+{
+	TDynamicVector<int> v(4);
+
+	ASSERT_ANY_THROW(v.at(-1) = 67);
+	ASSERT_ANY_THROW(v.at(6) = 67);
+}
