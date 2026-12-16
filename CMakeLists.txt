@@ -29,6 +29,10 @@ if(BUILD_TESTING)
 	add_subdirectory(test)
 endif()
 
+if(NOT CMAKE_BUILD_TYPE)
+    set(CMAKE_BUILD_TYPE Release)
+endif()
+
 
 # REPORT
 message( STATUS "")
