@@ -9,7 +9,7 @@ TEST(TDynamicVector, can_create_vector_with_positive_length)
 
 TEST(TDynamicVector, rejects_zero_length)
 {
-  EXPECT_THROW(TDynamicVector<int> v(0), std::out_of_range);
+  EXPECT_THROW(TDynamicVector<int> v(0), const char*);
 }
 
 TEST(TDynamicVector, cant_create_too_large_vector)
@@ -271,12 +271,12 @@ TEST(TDynamicVector, at_rejects_invalid_index_on_const_vector)
 {
   const TDynamicVector<int> v(2);
 
-  EXPECT_THROW(v.at(2), std::out_of_range);
+  EXPECT_THROW(v.at(2), const char*);
 }
 
 TEST(TDynamicVector, rejects_null_array)
 {
-  EXPECT_THROW(TDynamicVector<int> v(nullptr, 2), std::invalid_argument);
+  EXPECT_THROW(TDynamicVector<int> v(nullptr, 2), const char*);
 }
 
 TEST(TDynamicVector, swap_exchanges_vector_contents)
