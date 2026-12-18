@@ -1,5 +1,5 @@
 #include "tmatrix.h"
-#include "test_stream.h"
+#include <sstream>
 
 #include <gtest.h>
 
@@ -183,10 +183,8 @@ TEST(TDynamicMatrix, can_read_matrix)
   expected[0][1] = 2;
   expected[1][0] = 3;
   expected[1][1] = 4;
-  TestStreamBuffer buffer;
-  std::iostream stream(&buffer);
+  std::stringstream stream;
   stream << "1 2\n3 4";
-  buffer.rewind();
 
   stream >> m;
 
@@ -200,12 +198,11 @@ TEST(TDynamicMatrix, can_write_matrix)
   m[0][1] = 2;
   m[1][0] = 3;
   m[1][1] = 4;
-  TestStreamBuffer buffer;
-  std::ostream stream(&buffer);
+  std::stringstream stream;
 
   stream << m;
 
-  EXPECT_STREQ("1 2 \n3 4 \n", buffer.text());
+  EXPECT_EQ("1 2 \n3 4 \n", stream.str());
 }
 
 TEST(TDynamicMatrix, can_multiply_matrix_by_scalar)

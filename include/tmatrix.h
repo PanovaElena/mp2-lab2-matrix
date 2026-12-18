@@ -8,6 +8,7 @@
 #define __TDynamicMatrix_H__
 
 #include <iostream>
+#include <stdexcept>
 
 const int MAX_VECTOR_SIZE = 100000000;
 const int MAX_MATRIX_SIZE = 10000;
@@ -24,14 +25,14 @@ public:
   TDynamicVector(size_t size = 1) : sz(size)
   {
     if (sz == 0 || sz > MAX_VECTOR_SIZE)
-      throw "Недопустимый размер вектора";
+      throw std::out_of_range("Недопустимый размер вектора");
     pMem = new T[sz]{};
   }
 
   TDynamicVector(T* arr, size_t s) : TDynamicVector(s)
   {
     if (arr == nullptr)
-      throw "Массив отсутствует";
+      throw std::invalid_argument("Массив отсутствует");
     for (size_t i = 0; i < sz; ++i)
       pMem[i] = arr[i];
   }
@@ -99,14 +100,14 @@ public:
   T& at(size_t ind)
   {
     if (ind >= sz)
-      throw "Индекс вне диапазона";
+      throw std::out_of_range("Индекс вне диапазона");
     return pMem[ind];
   }
 
   const T& at(size_t ind) const
   {
     if (ind >= sz)
-      throw "Индекс вне диапазона";
+      throw std::out_of_range("Индекс вне диапазона");
     return pMem[ind];
   }
 
@@ -152,7 +153,7 @@ public:
   TDynamicVector operator+(const TDynamicVector& v)
   {
     if (sz != v.sz)
-      throw "Размеры векторов должны совпадать";
+      throw std::invalid_argument("Размеры векторов должны совпадать");
     TDynamicVector result(*this);
     for (size_t i = 0; i < sz; ++i)
       result.pMem[i] = pMem[i] + v.pMem[i];
@@ -162,7 +163,7 @@ public:
   TDynamicVector operator-(const TDynamicVector& v)
   {
     if (sz != v.sz)
-      throw "Размеры векторов должны совпадать";
+      throw std::invalid_argument("Размеры векторов должны совпадать");
     TDynamicVector result(*this);
     for (size_t i = 0; i < sz; ++i)
       result.pMem[i] = pMem[i] - v.pMem[i];
@@ -172,7 +173,7 @@ public:
   T operator*(const TDynamicVector& v)
   {
     if (sz != v.sz)
-      throw "Размеры векторов должны совпадать";
+      throw std::invalid_argument("Размеры векторов должны совпадать");
     T result{};
     for (size_t i = 0; i < sz; ++i)
       result = result + pMem[i] * v.pMem[i];
@@ -241,7 +242,7 @@ public:
   TDynamicVector<T> operator*(const TDynamicVector<T>& v)
   {
     if (sz != v.size())
-      throw "Размеры матрицы и вектора должны совпадать";
+      throw std::invalid_argument("Размеры матрицы и вектора должны совпадать");
     TDynamicVector<T> result(v);
     for (size_t i = 0; i < sz; ++i)
       result[i] = pMem[i] * v;
@@ -251,7 +252,7 @@ public:
   TDynamicMatrix operator+(const TDynamicMatrix& m)
   {
     if (sz != m.sz)
-      throw "Размеры матриц должны совпадать";
+      throw std::invalid_argument("Размеры матриц должны совпадать");
     TDynamicMatrix result(*this);
     for (size_t i = 0; i < sz; ++i)
       result[i] = pMem[i] + m.pMem[i];
@@ -261,7 +262,7 @@ public:
   TDynamicMatrix operator-(const TDynamicMatrix& m)
   {
     if (sz != m.sz)
-      throw "Размеры матриц должны совпадать";
+      throw std::invalid_argument("Размеры матриц должны совпадать");
     TDynamicMatrix result(*this);
     for (size_t i = 0; i < sz; ++i)
       result[i] = pMem[i] - m.pMem[i];
@@ -271,7 +272,7 @@ public:
   TDynamicMatrix operator*(const TDynamicMatrix& m)
   {
     if (sz != m.sz)
-      throw "Размеры матриц должны совпадать";
+      throw std::invalid_argument("Размеры матриц должны совпадать");
     TDynamicMatrix result(*this);
     for (size_t i = 0; i < sz; ++i)
       for (size_t j = 0; j < sz; ++j)
@@ -302,7 +303,7 @@ private:
   static size_t CheckSize(size_t size)
   {
     if (size == 0 || size > MAX_MATRIX_SIZE)
-      throw "Недопустимый размер матрицы";
+      throw std::out_of_range("Недопустимый размер матрицы");
     return size;
   }
 };

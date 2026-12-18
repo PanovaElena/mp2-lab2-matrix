@@ -1,10 +1,15 @@
-#include "test_stream.h"
+#include <sstream>
 #include "gtest.h"
 #include "tmatrix.h"
 
 TEST(TDynamicVector, can_create_vector_with_positive_length)
 {
   ASSERT_NO_THROW(TDynamicVector<int> v(5));
+}
+
+TEST(TDynamicVector, rejects_zero_length)
+{
+  EXPECT_THROW(TDynamicVector<int> v(0), std::out_of_range);
 }
 
 TEST(TDynamicVector, cant_create_too_large_vector)
@@ -235,10 +240,8 @@ TEST(TDynamicVector, can_read_vector)
   for (int i = 0; i < 5; ++i)
     expected[i] = i + 1;
 
-  TestStreamBuffer buffer;
-  std::iostream sstr(&buffer);
+  std::stringstream sstr;
   sstr << "1 2 3 4 5\n";
-  buffer.rewind();
   sstr >> v;
 
   EXPECT_EQ(expected, v);
@@ -250,11 +253,10 @@ TEST(TDynamicVector, can_write_vector)
   for (int i = 0; i < 5; ++i)
     v[i] = i + 1;
 
-  TestStreamBuffer buffer;
-  std::iostream sstr(&buffer);
+  std::stringstream sstr;
   sstr << v;
 
-  EXPECT_STREQ("1 2 3 4 5 ", buffer.text());
+  EXPECT_EQ("1 2 3 4 5 ", sstr.str());
 }
 
 TEST(TDynamicVector, can_read_element_through_const_access)
@@ -269,12 +271,12 @@ TEST(TDynamicVector, at_rejects_invalid_index_on_const_vector)
 {
   const TDynamicVector<int> v(2);
 
-  EXPECT_ANY_THROW(v.at(2));
+  EXPECT_THROW(v.at(2), std::out_of_range);
 }
 
 TEST(TDynamicVector, rejects_null_array)
 {
-  EXPECT_ANY_THROW(TDynamicVector<int> v(nullptr, 2));
+  EXPECT_THROW(TDynamicVector<int> v(nullptr, 2), std::invalid_argument);
 }
 
 TEST(TDynamicVector, swap_exchanges_vector_contents)
