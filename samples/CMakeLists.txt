@@ -10,6 +10,10 @@ foreach(sample_filename ${samples_list})
   add_executable(${sample} ${sample_filename})
   target_include_directories(${sample} PUBLIC "${MP2_INCLUDES}")
   target_link_libraries(${sample} ${MP2_LIBRARY})
+  if(MSVC)
+    # Исходники и строковые литералы в UTF-8 (в них есть русский текст)
+    target_compile_options(${sample} PRIVATE /utf-8)
+  endif()
   set_target_properties(${sample} PROPERTIES
     OUTPUT_NAME "${sample}"
     PROJECT_LABEL "${sample}"
