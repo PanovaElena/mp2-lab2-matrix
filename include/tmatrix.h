@@ -23,107 +23,177 @@ protected:
 public:
   TDynamicVector(size_t size = 1) : sz(size)
   {
-    if (sz == 0)
-      throw std::out_of_range("Vector size should be greater than zero");
-    pMem = new T[sz]();// {}; // У типа T д.б. констуктор по умолчанию
+    if (sz == 0 || sz > MAX_VECTOR_SIZE)
+      throw "Недопустимый размер вектора";
+    pMem = new T[sz]{};
   }
-  TDynamicVector(T* arr, size_t s) : sz(s)
+
+  TDynamicVector(T* arr, size_t s) : TDynamicVector(s)
   {
-    assert(arr != nullptr && "TDynamicVector ctor requires non-nullptr arg");
-    pMem = new T[sz];
-    std::copy(arr, arr + sz, pMem);
+    if (arr == nullptr)
+      throw "Массив отсутствует";
+    for (size_t i = 0; i < sz; ++i)
+      pMem[i] = arr[i];
   }
-  TDynamicVector(const TDynamicVector& v)
+
+  TDynamicVector(const TDynamicVector& v) : sz(v.sz), pMem(new T[sz]{})
   {
+    try
+    {
+      for (size_t i = 0; i < sz; ++i)
+        pMem[i] = v.pMem[i];
+    }
+    catch (...)
+    {
+      delete[] pMem;
+      throw;
+    }
   }
-  TDynamicVector(TDynamicVector&& v) noexcept
+
+  TDynamicVector(TDynamicVector&& v) noexcept : sz(v.sz), pMem(v.pMem)
   {
+    v.sz = 0;
+    v.pMem = nullptr;
   }
+
   ~TDynamicVector()
   {
+    delete[] pMem;
   }
+
   TDynamicVector& operator=(const TDynamicVector& v)
   {
+    if (this != &v)
+    {
+      TDynamicVector copy(v);
+      swap(*this, copy);
+    }
     return *this;
   }
+
   TDynamicVector& operator=(TDynamicVector&& v) noexcept
   {
+    if (this != &v)
+    {
+      delete[] pMem;
+      sz = v.sz;
+      pMem = v.pMem;
+      v.sz = 0;
+      v.pMem = nullptr;
+    }
     return *this;
   }
 
   size_t size() const noexcept { return sz; }
 
-  // индексация
   T& operator[](size_t ind)
   {
-    throw "Not implemented";
-    return pMem[0];
+    return at(ind);
   }
+
   const T& operator[](size_t ind) const
   {
-    throw "Not implemented";
-    return pMem[0];
+    return at(ind);
   }
-  // индексация с контролем
+
   T& at(size_t ind)
   {
-    throw "Not implemented";
-    return pMem[0];
+    if (ind >= sz)
+      throw "Индекс вне диапазона";
+    return pMem[ind];
   }
+
   const T& at(size_t ind) const
   {
-    throw "Not implemented";
-    return pMem[0];
+    if (ind >= sz)
+      throw "Индекс вне диапазона";
+    return pMem[ind];
   }
 
-  // сравнение
   bool operator==(const TDynamicVector& v) const noexcept
   {
-    return false;
+    if (sz != v.sz)
+      return false;
+    for (size_t i = 0; i < sz; ++i)
+      if (!(pMem[i] == v.pMem[i]))
+        return false;
+    return true;
   }
+
   bool operator!=(const TDynamicVector& v) const noexcept
   {
-    return false;
+    return !(*this == v);
   }
 
-  // скалярные операции
   TDynamicVector operator+(T val)
   {
-    return TDynamicVector{};
-  }
-  TDynamicVector operator-(double val)
-  {
-    return TDynamicVector{};
-  }
-  TDynamicVector operator*(double val)
-  {
-    return TDynamicVector{};
+    TDynamicVector result(*this);
+    for (size_t i = 0; i < sz; ++i)
+      result.pMem[i] = pMem[i] + val;
+    return result;
   }
 
-  // векторные операции
+  TDynamicVector operator-(double val)
+  {
+    TDynamicVector result(*this);
+    for (size_t i = 0; i < sz; ++i)
+      result.pMem[i] = pMem[i] - val;
+    return result;
+  }
+
+  TDynamicVector operator*(double val)
+  {
+    TDynamicVector result(*this);
+    for (size_t i = 0; i < sz; ++i)
+      result.pMem[i] = pMem[i] * val;
+    return result;
+  }
+
   TDynamicVector operator+(const TDynamicVector& v)
   {
-    return TDynamicVector{};
+    if (sz != v.sz)
+      throw "Размеры векторов должны совпадать";
+    TDynamicVector result(*this);
+    for (size_t i = 0; i < sz; ++i)
+      result.pMem[i] = pMem[i] + v.pMem[i];
+    return result;
   }
+
   TDynamicVector operator-(const TDynamicVector& v)
   {
-    return TDynamicVector{};
+    if (sz != v.sz)
+      throw "Размеры векторов должны совпадать";
+    TDynamicVector result(*this);
+    for (size_t i = 0; i < sz; ++i)
+      result.pMem[i] = pMem[i] - v.pMem[i];
+    return result;
   }
-  T operator*(const TDynamicVector& v) //noexcept(noexcept(T()))
+
+  T operator*(const TDynamicVector& v)
   {
-    return T{};
+    if (sz != v.sz)
+      throw "Размеры векторов должны совпадать";
+    T result{};
+    for (size_t i = 0; i < sz; ++i)
+      result = result + pMem[i] * v.pMem[i];
+    return result;
   }
 
   friend void swap(TDynamicVector& lhs, TDynamicVector& rhs) noexcept
   {
-    std::swap(lhs.sz, rhs.sz);
-    std::swap(lhs.pMem, rhs.pMem);
+    size_t size = lhs.sz;
+    lhs.sz = rhs.sz;
+    rhs.sz = size;
+
+    T* memory = lhs.pMem;
+    lhs.pMem = rhs.pMem;
+    rhs.pMem = memory;
   }
 
   // ввод/вывод
   friend std::istream& operator>>(std::istream& istr, TDynamicVector& v)
   {
-    for (size_t i = 0; i < v.sz; i++)
+    for (size_t i = 0; i < v.sz && istr; ++i)
       istr >> v.pMem[i]; // требуется оператор>> для типа T
     return istr;
   }
@@ -144,55 +214,96 @@ class TDynamicMatrix : private TDynamicVector<TDynamicVector<T>>
   using TDynamicVector<TDynamicVector<T>>::pMem;
   using TDynamicVector<TDynamicVector<T>>::sz;
 public:
-  TDynamicMatrix(size_t s = 1) : TDynamicVector<TDynamicVector<T>>(s)
+  TDynamicMatrix(size_t s = 1)
+    : TDynamicVector<TDynamicVector<T>>(CheckSize(s))
   {
-    for (size_t i = 0; i < sz; i++)
+    for (size_t i = 0; i < sz; ++i)
       pMem[i] = TDynamicVector<T>(sz);
   }
 
   using TDynamicVector<TDynamicVector<T>>::operator[];
+  using TDynamicVector<TDynamicVector<T>>::size;
 
-  // сравнение
   bool operator==(const TDynamicMatrix& m) const noexcept
   {
-    return false;
+    return TDynamicVector<TDynamicVector<T>>::operator==(m);
   }
 
-  // матрично-скалярные операции
   TDynamicMatrix<T> operator*(const T& val)
   {
-    return TDynamicMatrix<T>{};
+    TDynamicMatrix result(*this);
+    for (size_t i = 0; i < sz; ++i)
+      for (size_t j = 0; j < sz; ++j)
+        result[i][j] = pMem[i][j] * val;
+    return result;
   }
 
-  // матрично-векторные операции
   TDynamicVector<T> operator*(const TDynamicVector<T>& v)
   {
-    return TDynamicVector<T>{};
+    if (sz != v.size())
+      throw "Размеры матрицы и вектора должны совпадать";
+    TDynamicVector<T> result(v);
+    for (size_t i = 0; i < sz; ++i)
+      result[i] = pMem[i] * v;
+    return result;
   }
 
-  // матрично-матричные операции
   TDynamicMatrix operator+(const TDynamicMatrix& m)
   {
-    // можно ли написать реализацию, используя operator+ вектора?
-    return TDynamicMatrix<T>{};
-  }
-  TDynamicMatrix operator-(const TDynamicMatrix& m)
-  {
-    return TDynamicMatrix<T>{};
-  }
-  TDynamicMatrix operator*(const TDynamicMatrix& m)
-  {
-    return TDynamicMatrix<T>{};
+    if (sz != m.sz)
+      throw "Размеры матриц должны совпадать";
+    TDynamicMatrix result(*this);
+    for (size_t i = 0; i < sz; ++i)
+      result[i] = pMem[i] + m.pMem[i];
+    return result;
   }
 
-  // ввод/вывод
-  friend std::istream& operator>>(std::istream& istr, TDynamicMatrix& v)
+  TDynamicMatrix operator-(const TDynamicMatrix& m)
   {
+    if (sz != m.sz)
+      throw "Размеры матриц должны совпадать";
+    TDynamicMatrix result(*this);
+    for (size_t i = 0; i < sz; ++i)
+      result[i] = pMem[i] - m.pMem[i];
+    return result;
+  }
+
+  TDynamicMatrix operator*(const TDynamicMatrix& m)
+  {
+    if (sz != m.sz)
+      throw "Размеры матриц должны совпадать";
+    TDynamicMatrix result(*this);
+    for (size_t i = 0; i < sz; ++i)
+      for (size_t j = 0; j < sz; ++j)
+      {
+        T sum{};
+        for (size_t k = 0; k < sz; ++k)
+          sum = sum + pMem[i][k] * m[k][j];
+        result[i][j] = sum;
+      }
+    return result;
+  }
+
+  friend std::istream& operator>>(std::istream& istr, TDynamicMatrix& m)
+  {
+    for (size_t i = 0; i < m.sz && istr; ++i)
+      istr >> m.pMem[i];
     return istr;
   }
-  friend std::ostream& operator<<(std::ostream& ostr, const TDynamicMatrix& v)
+
+  friend std::ostream& operator<<(std::ostream& ostr, const TDynamicMatrix& m)
   {
+    for (size_t i = 0; i < m.sz; ++i)
+      ostr << m.pMem[i] << '\n';
     return ostr;
+  }
+
+private:
+  static size_t CheckSize(size_t size)
+  {
+    if (size == 0 || size > MAX_MATRIX_SIZE)
+      throw "Недопустимый размер матрицы";
+    return size;
   }
 };
 
